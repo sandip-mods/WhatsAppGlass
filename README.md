@@ -107,7 +107,7 @@ Forked from [**InstaGlass**](https://github.com/maciasdav/InstaGlass) by [**Davi
 
 [Miuix](https://github.com/compose-miuix-ui/miuix) · [KernelSU](https://github.com/tiann/KernelSU) · [LSPosed](https://github.com/JingMatrix/LSPosed) · [Kyant0/backdrop](https://github.com/Kyant0/backdrop)
 
-Adapted for WhatsApp by [**Sandip Sah**](https://github.com/sandip-mods).
+Adapted for WhatsApp by [**Sandip Mods**](https://github.com/sandip-mods).
 
 </div>
 
