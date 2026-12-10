@@ -11,18 +11,21 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.OpenInNew
 import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.BlurOn
 import androidx.compose.material.icons.rounded.Code
 import androidx.compose.material.icons.rounded.Extension
-import androidx.compose.material.icons.rounded.Person
 import androidx.compose.material.icons.rounded.Shield
 import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.toShape
@@ -48,56 +51,40 @@ import kotlinx.coroutines.launch
 import androidx.compose.material3.Text as M3Text
 import top.yukonga.miuix.kmp.basic.Text as MiuixText
 
+private const val DEVELOPER = "Sandip Sah"
+private const val GITHUB_USER = "sandip-mods"
 private const val SECRET_TAPS = 7
 
 @Composable
 internal fun AboutScreen(onBack: () -> Unit) {
     val context = LocalContext.current
-    AppScaffold(title = "About", subtitle = "WhatsApp Glass & credits", onBack = onBack) {
+    AppScaffold(title = "About", subtitle = "Who made this and with what", onBack = onBack) {
         item(key = "hero") { Hero() }
-        group("Project", key = "dev") {
-            row {
-                ArrowRow(
-                    "Sandip Sah (@sandip_mods)",
-                    "WhatsApp fork & API 102 adaptation",
-                    icon = Icons.Rounded.Person,
-                    iconShape = MaterialShapes.Cookie6Sided.toShape(),
-                ) {
-                    openUrl(context, "https://github.com/sandip-mods")
-                }
-            }
+        group("Developer", key = "dev") {
+            row { DeveloperRow { openUrl(context, "https://github.com/$GITHUB_USER") } }
         }
         group("About", key = "about") {
             row {
                 BodyText(
-                    "WhatsApp Glass turns WhatsApp's bottom bar and tablet side rail into a " +
-                        "floating liquid glass capsule: live backdrop blur, AGSL edge refraction, " +
-                        "spring-driven pill physics, touch glow, and shrink-on-scroll.\n\n" +
-                        "Built purely on system view hooks with zero account, network, or data modification.",
+                    "WhatsApp Glass turns WhatsApp's tab bar into a floating capsule of liquid glass: " +
+                        "real blur over chats and updates, a lens that bends light at the edges, " +
+                        "a pill that slides with spring physics and a side rail for tablets. " +
+                        "It's only visual: it never touches your account, your data or the network.\n\n" +
+                        "Forked cleanly from InstaGlass by David Macias and adapted natively to WhatsApp via libxposed API 102.",
                     color = Palette.summary,
                     modifier = Modifier.padding(16.dp),
                 )
             }
         }
-        group("Built with & Credits", key = "credits") {
+        group("Built with", key = "credits") {
             row {
                 ArrowRow(
-                    "InstaGlass (maciasdav)",
-                    "Original iOS-26 glass capsule, pill motion & app architecture (MIT)",
+                    "InstaGlass",
+                    "Original capsule & spring engine, by David Macias",
                     icon = Icons.Rounded.Code,
                     iconShape = MaterialShapes.Cookie6Sided.toShape(),
                 ) {
                     openUrl(context, "https://github.com/maciasdav/InstaGlass")
-                }
-            }
-            row {
-                ArrowRow(
-                    "Kyant0/backdrop",
-                    "AGSL refraction & dispersion shaders (Apache 2.0)",
-                    icon = Icons.Rounded.BlurOn,
-                    iconShape = MaterialShapes.Cookie6Sided.toShape(),
-                ) {
-                    openUrl(context, "https://github.com/Kyant0/backdrop")
                 }
             }
             row {
@@ -112,9 +99,9 @@ internal fun AboutScreen(onBack: () -> Unit) {
             }
             row {
                 ArrowRow(
-                    "KernelSU & Vector / LSPosed",
-                    "Visual styling inspiration & libxposed API 102 runtime",
-                    icon = Icons.Rounded.AutoAwesome,
+                    "KernelSU",
+                    "Where the look of this app comes from",
+                    icon = Icons.Rounded.Shield,
                     iconShape = MaterialShapes.Cookie6Sided.toShape(),
                 ) {
                     openUrl(context, "https://github.com/tiann/KernelSU")
@@ -122,11 +109,33 @@ internal fun AboutScreen(onBack: () -> Unit) {
             }
             row {
                 ArrowRow(
-                    "Scope",
-                    "Designed cleanly for official WhatsApp (com.whatsapp)",
-                    icon = Icons.Rounded.Shield,
+                    "LSPosed / Vector",
+                    "The framework that brings the glass into WhatsApp",
+                    icon = Icons.Rounded.AutoAwesome,
                     iconShape = MaterialShapes.Cookie6Sided.toShape(),
-                ) {}
+                ) {
+                    openUrl(context, "https://github.com/JingMatrix/LSPosed")
+                }
+            }
+            row {
+                ArrowRow(
+                    "Kyant0/backdrop",
+                    "The glass shaders (Apache 2.0)",
+                    icon = Icons.Rounded.BlurOn,
+                    iconShape = MaterialShapes.Cookie6Sided.toShape(),
+                ) {
+                    openUrl(context, "https://github.com/Kyant0/backdrop")
+                }
+            }
+            row {
+                ArrowRow(
+                    "Source code",
+                    "github.com/$GITHUB_USER/WhatsAppGlass",
+                    icon = Icons.Rounded.Code,
+                    iconShape = MaterialShapes.Cookie6Sided.toShape(),
+                ) {
+                    openUrl(context, "https://github.com/$GITHUB_USER/WhatsAppGlass")
+                }
             }
         }
     }
@@ -167,7 +176,11 @@ private fun Hero() {
                         scope.launch {
                             spin.animateTo(spin.value + 720f, spring(Spring.DampingRatioLowBouncy, Spring.StiffnessVeryLow))
                         }
-                        Toast.makeText(context, "Liquid glass calibrated for WhatsApp.", Toast.LENGTH_SHORT).show()
+                        Toast.makeText(
+                            context,
+                            "You found the glass. Built cleanly for WhatsApp.",
+                            Toast.LENGTH_LONG,
+                        ).show()
                     }
                 },
         )
@@ -184,10 +197,34 @@ private fun Hero() {
         }
         Spacer(Modifier.height(6.dp))
         BodyText(
-            "iOS 26 liquid glass inside WhatsApp.",
+            "iOS 26 liquid glass, inside WhatsApp.",
             color = Palette.summary,
             modifier = Modifier.padding(horizontal = 32.dp),
         )
+    }
+}
+
+@Composable
+private fun DeveloperRow(onClick: () -> Unit) {
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .clickable(onClick = onClick)
+            .padding(16.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Image(
+            painterResource(R.drawable.dev_avatar),
+            contentDescription = null,
+            contentScale = ContentScale.Crop,
+            modifier = Modifier.size(56.dp).clip(CircleShape),
+        )
+        Spacer(Modifier.width(16.dp))
+        Column(Modifier.weight(1f)) {
+            TitleText(DEVELOPER)
+            BodyText("@$GITHUB_USER on GitHub", color = Palette.summary)
+        }
+        Icon(Icons.AutoMirrored.Rounded.OpenInNew)
     }
 }
 
