@@ -1,0 +1,89 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Version (e.g. 1.0.0). Creates the v<version> release."
+        required: true
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - uses: gradle/actions/setup-gradle@v6
+
+      - name: Version
+        id: version
+        run: |
+          if [ -n "${{ inputs.version }}" ]; then
+            VERSION="${{ inputs.version }}"
+          else
+            VERSION="${GITHUB_REF_NAME#v}"
+          fi
+          echo "name=$VERSION" >> "$GITHUB_OUTPUT"
+          echo "tag=v$VERSION" >> "$GITHUB_OUTPUT"
+
+      - name: Signing key
+        env:
+          KEYSTORE_BASE64: ${{ secrets.SIGNING_KEYSTORE_BASE64 }}
+        run: |
+          if [ -z "$KEYSTORE_BASE64" ]; then
+            echo "::error::Missing the SIGNING_KEYSTORE_BASE64 secret"
+            exit 1
+          fi
+          echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/whatsappglass.jks"
+
+      - name: Build APK
+        env:
+          SIGNING_STORE_FILE: ${{ runner.temp }}/whatsappglass.jks
+          SIGNING_STORE_PASSWORD: ${{ secrets.SIGNING_STORE_PASSWORD }}
+          SIGNING_KEY_ALIAS: ${{ secrets.SIGNING_KEY_ALIAS }}
+          SIGNING_KEY_PASSWORD: ${{ secrets.SIGNING_KEY_PASSWORD }}
+        run: |
+          ./gradlew assembleRelease \
+            -PversionName="${{ steps.version.outputs.name }}" \
+            -PversionCode="$((100 + ${{ github.run_number }}))"
+          cp app/build/outputs/apk/release/app-release.apk "whatsappglass-${{ steps.version.outputs.tag }}.apk"
+
+      # The notes come from the "## <version>" section of CHANGELOG.md. If there's
+      # no section for this version, GitHub's automatic notes are used.
+      - name: Release notes
+        id: notes
+        run: |
+          awk -v v="${{ steps.version.outputs.name }}" '
+            /^## / { on = ($2 == v) ; next }
+            on
+          ' CHANGELOG.md > release-notes.md
+          if [ -s release-notes.md ] && grep -q '[^[:space:]]' release-notes.md; then
+            echo "generate=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "::warning::CHANGELOG.md has no section for ${{ steps.version.outputs.name }}; using automatic notes"
+            : > release-notes.md
+            echo "generate=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Publish release
+        uses: softprops/action-gh-release@v3
+        with:
+          tag_name: ${{ steps.version.outputs.tag }}
+          # The tag is created on the built commit, not on the default branch
+          # (when run by hand from another branch, 1.0.3 ended up pointing at main).
+          target_commitish: ${{ github.sha }}
+          name: WhatsApp Glass ${{ steps.version.outputs.tag }}
+          body_path: release-notes.md
+          generate_release_notes: ${{ steps.notes.outputs.generate }}
+          files: whatsappglass-${{ steps.version.outputs.tag }}.apk
