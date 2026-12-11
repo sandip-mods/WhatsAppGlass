@@ -54,9 +54,10 @@ jobs:
           SIGNING_KEY_ALIAS: ${{ secrets.SIGNING_KEY_ALIAS }}
           SIGNING_KEY_PASSWORD: ${{ secrets.SIGNING_KEY_PASSWORD }}
         run: |
+          chmod +x ./gradlew
           ./gradlew assembleRelease \
             -PversionName="${{ steps.version.outputs.name }}" \
-            -PversionCode="$((100 + ${{ github.run_number }}))"
+            --no-daemon
           cp app/build/outputs/apk/release/app-release.apk "whatsappglass-${{ steps.version.outputs.tag }}.apk"
 
       # The notes come from the "## <version>" section of CHANGELOG.md. If there's
