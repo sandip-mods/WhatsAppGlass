@@ -4,7 +4,7 @@ Each `## <version>` section becomes the notes of that GitHub release.
 
 ## 1.0.1
 
-Built cleanly from the **InstaGlass** (`1.0.5`) capsule, spring engine, and companion app — rewritten and tuned natively for official WhatsApp (`com.whatsapp`, `2.26.47.82`) over `libxposed` API 102.
+Built cleanly from the **InstaGlass** (`1.0.5`) capsule, spring engine, and companion app — rewritten and tuned natively for official WhatsApp (`com.whatsapp`, `2.26.47.82`) and WhatsApp Business (`com.whatsapp.w4b`) over `libxposed` API 102.
 
 ### Fixed
 - **Top edge no longer clips at full capsule size**: Moved the bottom margin lift onto `bottom_nav_container` and cleared wrapper outline clipping so `bottom_nav` stays inside `nav_phoenix_rounded_background_container` with a full 360° rounded rim and badge clearance.

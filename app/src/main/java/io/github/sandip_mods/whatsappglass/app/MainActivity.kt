@@ -67,6 +67,7 @@ import io.github.libxposed.service.XposedServiceHelper
 import io.github.sandip_mods.whatsappglass.R
 import io.github.sandip_mods.whatsappglass.core.Wa
 import io.github.sandip_mods.whatsappglass.settings.Settings
+import io.github.sandip_mods.whatsappglass.settings.WaVersion
 import kotlin.concurrent.thread
 import kotlin.math.roundToInt
 
@@ -160,7 +161,7 @@ internal class SettingsStore private constructor(
         mainHandler.post {
             remotePrefs = remote
             frameworkName = fw
-            moduleActive = scope.isEmpty() || Wa.PACKAGE in scope
+            moduleActive = scope.isEmpty() || Wa.PACKAGES.any { it in scope }
             syncBidirectional(remote)
             Settings.apply(activePrefs)
         }
@@ -539,8 +540,10 @@ private fun format(value: Float, unit: String): String = when (unit) {
 
 private fun restartWhatsApp(context: Context) {
     thread {
+        val targets = WaVersion.installedAll(context).map { it.packageName }.ifEmpty { Wa.PACKAGES }
+        val cmd = targets.joinToString("; ") { "am force-stop $it" }
         val ok = try {
-            Runtime.getRuntime().exec(arrayOf("su", "-c", "am force-stop ${Wa.PACKAGE}")).waitFor() == 0
+            Runtime.getRuntime().exec(arrayOf("su", "-c", cmd)).waitFor() == 0
         } catch (_: Throwable) {
             false
         }

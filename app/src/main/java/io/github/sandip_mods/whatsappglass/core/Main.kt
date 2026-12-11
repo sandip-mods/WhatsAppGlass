@@ -16,7 +16,8 @@ class Main : XposedModule() {
     }
 
     override fun onPackageReady(param: PackageReadyParam) {
-        if (!param.isFirstPackage || param.packageName != Wa.PACKAGE) return
+        if (!param.isFirstPackage || param.packageName !in Wa.PACKAGES) return
+        Wa.activePackage = param.packageName
         if (Debug.isOff) {
             GlassLog.i("disabled by debug.waglass.off")
             return
@@ -28,7 +29,8 @@ class Main : XposedModule() {
     }
 
     override fun onHotReloaded(param: HotReloadedParam) {
-        if (param.processName != Wa.PACKAGE) return
+        if (param.processName !in Wa.PACKAGES) return
+        Wa.activePackage = param.processName
         instance = this
         ModulePrefs.init(this)
         ModulePrefs.reloadIfChanged()

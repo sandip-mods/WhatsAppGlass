@@ -91,7 +91,7 @@ Grab the latest APK from the [**Releases**](https://github.com/sandip-mods/Whats
 </div>
 
 1. Install the APK.
-2. In **LSPosed** or **Vector** (API 102), enable **WhatsApp Glass** and tick **WhatsApp**.
+2. In **LSPosed** or **Vector** (API 102), enable **WhatsApp Glass** and tick **WhatsApp** (and/or **WhatsApp Business**).
 3. Make sure **WhatsApp Glass** is excluded from root/denylist hiding so settings sync.
 4. Open **WhatsApp Glass** and tap **Restart WhatsApp**.
 

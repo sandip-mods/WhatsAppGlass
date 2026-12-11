@@ -42,10 +42,11 @@ import top.yukonga.miuix.kmp.basic.Text as MiuixText
 @Composable
 internal fun StatusCard(active: Boolean, frameworkName: String?) {
     val context = LocalContext.current
-    val wa = remember { WaVersion.installed(context) }
+    val installed = remember { WaVersion.installedAll(context) }
     val version = "${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE})"
     val openWhatsApp: () -> Unit = {
-        context.packageManager.getLaunchIntentForPackage(Wa.PACKAGE)?.let(context::startActivity)
+        val targetPkg = installed.firstOrNull()?.packageName ?: Wa.PACKAGE
+        context.packageManager.getLaunchIntentForPackage(targetPkg)?.let(context::startActivity)
     }
     val miuix = LocalUiStyle.current == UiStyle.MIUIX
     val shape = RoundedCornerShape(if (miuix) 16.dp else 24.dp)
@@ -63,12 +64,16 @@ internal fun StatusCard(active: Boolean, frameworkName: String?) {
         NotActiveCard(card)
         return
     }
+    val waSummary = installed.joinToString(" · ") {
+        val shortLabel = if (it.packageName == Wa.PACKAGE_BUSINESS) "W4B" else "WhatsApp"
+        "$shortLabel ${it.name}"
+    }.ifEmpty { null }
     Column {
-        WorkingCard(card.then(click), version, wa?.name, frameworkName)
-        if (wa == null) {
+        WorkingCard(card.then(click), version, waSummary, frameworkName)
+        if (installed.isEmpty()) {
             Box(Modifier.padding(horizontal = if (miuix) 24.dp else 28.dp).padding(bottom = 12.dp)) {
                 CardText(
-                    "The official WhatsApp app (com.whatsapp) isn't installed.",
+                    "Neither WhatsApp (com.whatsapp) nor WhatsApp Business (com.whatsapp.w4b) is installed.",
                     13.sp,
                     FontWeight.Normal,
                 )
@@ -98,7 +103,7 @@ private fun WorkingCard(modifier: Modifier, version: String, waVersion: String?,
             )
         }
         val subtitleBottom = buildString {
-            if (waVersion != null) append("WhatsApp $waVersion")
+            if (!waVersion.isNullOrBlank()) append(waVersion)
             if (!frameworkName.isNullOrBlank()) {
                 if (isNotEmpty()) append(" · ")
                 append(frameworkName)
@@ -136,7 +141,7 @@ private fun NotActiveCard(modifier: Modifier) {
         Column {
             CardText("Not activated", 18.sp, FontWeight.SemiBold)
             CardText(
-                "Enable WhatsApp Glass in LSPosed / Vector and tick WhatsApp in its scope. " +
+                "Enable WhatsApp Glass in LSPosed / Vector and tick WhatsApp or WhatsApp Business in its scope. " +
                     "Ensure WhatsApp Glass is excluded from root/denylist hiding so settings sync.",
                 14.sp,
                 FontWeight.Normal,

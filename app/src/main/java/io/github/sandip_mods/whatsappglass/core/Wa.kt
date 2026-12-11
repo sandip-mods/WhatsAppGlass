@@ -17,6 +17,11 @@ import java.lang.reflect.Method
 internal object Wa {
 
     const val PACKAGE = "com.whatsapp"
+    const val PACKAGE_BUSINESS = "com.whatsapp.w4b"
+    val PACKAGES = listOf(PACKAGE, PACKAGE_BUSINESS)
+
+    @Volatile
+    var activePackage: String = PACKAGE
 
     const val ID_BAR = 0x7f0b07e0
     const val ID_BAR_CONTAINER = 0x7f0b07e1
@@ -47,14 +52,22 @@ internal object Wa {
     private var selectedItemIdResolved = false
 
     fun resolveId(res: Resources, name: String, fallback: Int): Int {
-        idCache[name]?.let { return it }
+        val pkg = activePackage
+        val key = "$pkg:$name"
+        idCache[key]?.let { return it }
         val resolved = try {
-            res.getIdentifier(name, "id", PACKAGE)
+            res.getIdentifier(name, "id", pkg).let {
+                if (it != 0 || pkg == PACKAGE) it else res.getIdentifier(name, "id", PACKAGE)
+            }
         } catch (_: Throwable) {
             0
         }
-        val id = if (resolved != 0) resolved else fallback
-        idCache[name] = id
+        val id = when {
+            resolved != 0 -> resolved
+            pkg == PACKAGE -> fallback
+            else -> 0
+        }
+        idCache[key] = id
         return id
     }
 
@@ -124,13 +137,12 @@ internal object Wa {
     }
 
     fun nameOf(view: View): String {
-        TAB_NAMES[view.id]?.let { return it }
         val id = view.id
         if (id == View.NO_ID || id ushr 24 == 0) return view.javaClass.simpleName
         return try {
             view.resources.getResourceEntryName(id)
         } catch (_: Throwable) {
-            "0x${Integer.toHexString(id)}"
+            (if (activePackage == PACKAGE) TAB_NAMES[id] else null) ?: "0x${Integer.toHexString(id)}"
         }
     }
 
