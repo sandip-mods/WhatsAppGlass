@@ -1,8 +1,8 @@
 # WhatsApp Glass — Project Memory
 
 ## Identity & Scope
-- **Package / Application ID:** `io.github.sandip_mods.whatsappglass` (`1.0.1`, versionCode `101`)
-- **Target App:** Official WhatsApp (`com.whatsapp`, verified on `2.26.47.82`, versionCode `264708200`)
+- **Package / Application ID:** `io.github.sandip_mods.whatsappglass` (`1.0.2`, versionCode `102`)
+- **Target App:** Official WhatsApp (`com.whatsapp`, verified on `2.26.47.82`, versionCode `264708200`) & WhatsApp Business (`com.whatsapp.w4b`, verified on `2.26.48.77`, versionCode `264807703`)
 - **Framework:** `io.github.libxposed:api:102.0.0` + `io.github.libxposed:service:102.0.0` (Vector 2.2 / LSPosed API 102, `META-INF/xposed/{module.prop,java_init.list,scope.list}`)
 - **Architecture:** Clean fork of `maciasdav/InstaGlass` (`4aea20d`, v1.0.5) adapted natively to WhatsApp's view hierarchy, dual Miuix / Material 3 Expressive companion app, AGSL glass shaders (`Kyant0/backdrop`), `RenderThread` pre-baked spring curves (`PropertyPlayer` / `Track` / `Spring`), and live remote preferences (`ModulePrefs`).
 

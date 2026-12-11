@@ -29,8 +29,8 @@ android {
         // RuntimeShader / RenderEffect.createRuntimeShaderEffect need API 33.
         minSdk = 33
         targetSdk = 36
-        versionCode = providers.gradleProperty("versionCode").orNull?.toInt() ?: 101
-        versionName = providers.gradleProperty("versionName").orNull ?: "1.0.1"
+        versionCode = providers.gradleProperty("versionCode").orNull?.toInt() ?: 102
+        versionName = providers.gradleProperty("versionName").orNull ?: "1.0.2"
     }
 
     signingConfigs {

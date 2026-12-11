@@ -2,9 +2,18 @@
 
 Each `## <version>` section becomes the notes of that GitHub release.
 
+## 1.0.2
+
+Added full **WhatsApp Business** (`com.whatsapp.w4b`) support alongside official **WhatsApp** (`com.whatsapp`), verified live on `WhatsApp 2.26.47.82` and `WhatsApp Business 2.26.48.77`.
+
+### Added
+- **WhatsApp Business (`com.whatsapp.w4b`) support ([#1](https://github.com/sandip-mods/WhatsAppGlass/issues/1))**: Added `com.whatsapp.w4b` to Xposed module scope (`scope.list`), manifest `<queries>`, and `Main` package entry / hot-reload guards.
+- **Dynamic package-aware resource resolution**: `Wa.resolveId` now resolves view and tab IDs at runtime against the active hooked package (`com.whatsapp` or `com.whatsapp.w4b`), ensuring full capsule & pill support even when WhatsApp Business uses different compiled `R.id` hex offsets.
+- **Multi-target Companion UI**: `WaVersion`, `StatusCard`, and the `Restart WhatsApp` action automatically detect, display (`WhatsApp` + `W4B`), launch, and force-stop both installed apps cleanly.
+
 ## 1.0.1
 
-Built cleanly from the **InstaGlass** (`1.0.5`) capsule, spring engine, and companion app — rewritten and tuned natively for official WhatsApp (`com.whatsapp`, `2.26.47.82`) and WhatsApp Business (`com.whatsapp.w4b`) over `libxposed` API 102.
+Built cleanly from the **InstaGlass** (`1.0.5`) capsule, spring engine, and companion app — rewritten and tuned natively for official WhatsApp (`com.whatsapp`, `2.26.47.82`) over `libxposed` API 102.
 
 ### Fixed
 - **Top edge no longer clips at full capsule size**: Moved the bottom margin lift onto `bottom_nav_container` and cleared wrapper outline clipping so `bottom_nav` stays inside `nav_phoenix_rounded_background_container` with a full 360° rounded rim and badge clearance.
